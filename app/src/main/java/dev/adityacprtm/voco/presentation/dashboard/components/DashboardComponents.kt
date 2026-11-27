@@ -3,6 +3,7 @@ package dev.adityacprtm.voco.presentation.dashboard.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Cast
@@ -20,27 +22,33 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.adityacprtm.voco.domain.model.CastDevice
 import dev.adityacprtm.voco.domain.model.DailyPrayerSchedule
@@ -50,6 +58,7 @@ import dev.adityacprtm.voco.domain.model.PrayerType
 import dev.adityacprtm.voco.domain.model.VocoSettings
 import dev.adityacprtm.voco.scheduler.AzanPlaybackService
 import java.time.Duration
+import java.time.LocalDate
 import kotlin.math.roundToInt
 
 @Composable
@@ -65,15 +74,31 @@ fun NextPrayerHeroCard(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Text(
-                text = cityName,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-            )
-            Spacer(Modifier.height(6.dp))
+        Column(modifier = Modifier.padding(18.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = cityName,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                )
+                if (nextPrayer != null) {
+                    Text(
+                        text = "Next: ${nextPrayer.prayerType.displayName}",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
 
             if (nextPrayer != null) {
+                val isTomorrow = nextPrayer.scheduledDateTime.toLocalDate().isAfter(LocalDate.now())
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -81,24 +106,35 @@ fun NextPrayerHeroCard(
                 ) {
                     Column {
                         Text(
-                            text = "Next: ${nextPrayer.prayerType.displayName}",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            text = "STARTS IN",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
                         )
                         Text(
                             text = formatCountdown(nextPrayer.remaining),
-                            style = MaterialTheme.typography.displaySmall,
+                            style = MaterialTheme.typography.displaySmall.copy(
+                                fontFeatureSettings = "tnum"
+                            ),
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
-                    Text(
-                        text = nextPrayer.scheduledDateTime.toLocalTime()
-                            .format(DailyPrayerSchedule.TIME_FORMATTER),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = if (isTomorrow) "TOMORROW AT" else "TODAY AT",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                        )
+                        Text(
+                            text = nextPrayer.scheduledDateTime.toLocalTime()
+                                .format(DailyPrayerSchedule.TIME_FORMATTER),
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontFeatureSettings = "tnum"
+                            ),
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
                 }
             } else {
                 Text(
@@ -116,20 +152,23 @@ fun NextPrayerHeroCard(
             if (!sourceLabel.isNullOrBlank()) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Source: $sourceLabel • Offline cache active",
+                    text = "$sourceLabel • Offline cache active",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f)
                 )
             }
 
             if (playbackState is AzanPlaybackService.PlaybackUiState.Casting) {
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(18.dp),
                             strokeWidth = 2.dp,
@@ -140,9 +179,12 @@ fun NextPrayerHeroCard(
                             text = playbackState.message,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
+                    Spacer(Modifier.width(8.dp))
                     FilledTonalButton(onClick = onStopCast) {
                         Icon(Icons.Default.Stop, contentDescription = "Stop Cast", modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
@@ -163,36 +205,64 @@ fun DeviceHealthCard(
     onOpenWifiSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val containerColor = if (health.allHealthy) {
-        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
-    } else {
-        MaterialTheme.colorScheme.errorContainer
-    }
-    val contentColor = if (health.allHealthy) {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    } else {
-        MaterialTheme.colorScheme.onErrorContainer
+    if (health.allHealthy) {
+        Surface(
+            modifier = modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "24/7 Ready",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Text(
+                    text = "LAN ${health.localIpAddress}",
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontFeatureSettings = "tnum"
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        return
     }
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = containerColor)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = if (health.allHealthy) Icons.Default.CheckCircle else Icons.Default.Warning,
+                    imageVector = Icons.Default.Warning,
                     contentDescription = null,
-                    tint = contentColor
+                    tint = MaterialTheme.colorScheme.onErrorContainer
                 )
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = if (health.allHealthy) "Device Health: Ready for 24/7 Azan"
-                        else "Action Required: Always-On Reliability",
+                        text = "Action Required: Always-On Reliability",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = contentColor
+                        color = MaterialTheme.colorScheme.onErrorContainer
                     )
                     Text(
                         text = if (health.isWifiConnected && health.localIpAddress != null) {
@@ -201,41 +271,39 @@ fun DeviceHealthCard(
                             "Wi-Fi disconnected — Cast streaming requires LAN"
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = contentColor.copy(alpha = 0.85f)
+                        color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f)
                     )
                 }
             }
 
-            if (!health.allHealthy) {
-                Spacer(Modifier.height(12.dp))
-                if (!health.canScheduleExactAlarms) {
-                    HealthActionRow(
-                        label = "Exact Alarm Permission (bypasses Doze)",
-                        actionLabel = "Grant",
-                        onClick = onRequestExactAlarm
-                    )
-                }
-                if (!health.hasNotificationPermission) {
-                    HealthActionRow(
-                        label = "Notifications (Foreground Cast status)",
-                        actionLabel = "Allow",
-                        onClick = onRequestNotification
-                    )
-                }
-                if (!health.isIgnoringBatteryOptimizations) {
-                    HealthActionRow(
-                        label = "Battery Optimization Exemption",
-                        actionLabel = "Disable",
-                        onClick = onRequestBatteryExemption
-                    )
-                }
-                if (!health.isWifiConnected || health.localIpAddress == null) {
-                    HealthActionRow(
-                        label = "Connect to Home Wi-Fi for Cast LAN",
-                        actionLabel = "Wi-Fi",
-                        onClick = onOpenWifiSettings
-                    )
-                }
+            Spacer(Modifier.height(10.dp))
+            if (!health.canScheduleExactAlarms) {
+                HealthActionRow(
+                    label = "Exact Alarm Permission (bypasses Doze)",
+                    actionLabel = "Grant",
+                    onClick = onRequestExactAlarm
+                )
+            }
+            if (!health.hasNotificationPermission) {
+                HealthActionRow(
+                    label = "Notifications (Foreground Cast status)",
+                    actionLabel = "Allow",
+                    onClick = onRequestNotification
+                )
+            }
+            if (!health.isIgnoringBatteryOptimizations) {
+                HealthActionRow(
+                    label = "Battery Optimization Exemption",
+                    actionLabel = "Disable",
+                    onClick = onRequestBatteryExemption
+                )
+            }
+            if (!health.isWifiConnected || health.localIpAddress == null) {
+                HealthActionRow(
+                    label = "Connect to Home Wi-Fi for Cast LAN",
+                    actionLabel = "Wi-Fi",
+                    onClick = onOpenWifiSettings
+                )
             }
         }
     }
@@ -250,13 +318,14 @@ private fun HealthActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onErrorContainer,
             modifier = Modifier.weight(1f)
         )
         Spacer(Modifier.width(8.dp))
@@ -275,7 +344,10 @@ fun CastTargetCard(
     onTestCast: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -289,43 +361,57 @@ fun CastTargetCard(
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Target Cast Speaker",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = deviceName ?: "No speaker selected",
+                        text = deviceName ?: "No Cast speaker selected",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "Azan volume: ${(azanVolume * 100).roundToInt()}% (auto-restores after Azan)",
+                        text = "Azan volume ${(azanVolume * 100).roundToInt()}% • Auto-restores after Azan",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 OutlinedButton(
                     onClick = onPickDevice,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(44.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp)
                 ) {
-                    Text(if (deviceName == null) "Select Speaker" else "Change Speaker")
+                    Text(
+                        text = if (deviceName == null) "Select Speaker" else "Change Speaker",
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 Button(
                     onClick = onTestCast,
                     enabled = deviceName != null && !isCasting,
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors()
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(44.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp)
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Test Voco Cast")
+                    Text(
+                        text = "Test Cast",
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }
@@ -341,14 +427,30 @@ fun PrayerScheduleCard(
     onAdjustOffset: (PrayerType, Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "Today's Prayer Schedule",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(Modifier.height(8.dp))
+    var editingOffsetFor by remember { mutableStateOf<PrayerType?>(null) }
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Prayer Schedule",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = "Tap row to adjust offset",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.height(6.dp))
 
             PrayerType.entries.forEachIndexed { index, prayer ->
                 val enabled = settings.isPrayerEnabled(prayer)
@@ -356,46 +458,61 @@ fun PrayerScheduleCard(
                 val formattedTime = schedule?.adjustedTimeFor(prayer, offset)
                     ?.format(DailyPrayerSchedule.TIME_FORMATTER) ?: "--:--"
                 val isNext = prayer == nextPrayerType
+                val prayerLabel = if (prayer.displayName.equals(prayer.englishName, ignoreCase = true)) {
+                    prayer.displayName
+                } else {
+                    "${prayer.displayName} (${prayer.englishName})"
+                }
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 8.dp),
+                        .clickable { editingOffsetFor = prayer }
+                        .padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "${prayer.displayName} (${prayer.englishName})",
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = if (isNext) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isNext) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurface
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = prayerLabel,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (isNext) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isNext) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurface
+                            )
+                            if (isNext) {
+                                Spacer(Modifier.width(8.dp))
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer
+                                ) {
+                                    Text(
+                                        text = "NEXT",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                        }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = formattedTime,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontFeatureSettings = "tnum"
+                                ),
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (enabled) MaterialTheme.colorScheme.onSurface
+                                else MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Spacer(Modifier.width(8.dp))
-                            IconButton(
-                                onClick = { onAdjustOffset(prayer, -1) },
-                                enabled = offset > -15,
-                                modifier = Modifier.size(28.dp)
-                            ) {
-                                Icon(Icons.Default.Remove, contentDescription = "-1 min", modifier = Modifier.size(16.dp))
-                            }
-                            Text(
-                                text = if (offset >= 0) "+${offset}m" else "${offset}m",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            IconButton(
-                                onClick = { onAdjustOffset(prayer, 1) },
-                                enabled = offset < 15,
-                                modifier = Modifier.size(28.dp)
-                            ) {
-                                Icon(Icons.Default.Add, contentDescription = "+1 min", modifier = Modifier.size(16.dp))
+                            if (offset != 0) {
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = if (offset > 0) "+${offset}m" else "${offset}m",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
                             }
                         }
                     }
@@ -407,11 +524,90 @@ fun PrayerScheduleCard(
                 }
 
                 if (index < PrayerType.entries.lastIndex) {
-                    HorizontalDivider()
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
         }
     }
+
+    editingOffsetFor?.let { prayer ->
+        val currentOffset = settings.offsetFor(prayer)
+        PrayerOffsetDialog(
+            prayer = prayer,
+            currentOffset = currentOffset,
+            onAdjust = { delta -> onAdjustOffset(prayer, delta) },
+            onReset = {
+                if (currentOffset != 0) onAdjustOffset(prayer, -currentOffset)
+            },
+            onDismiss = { editingOffsetFor = null }
+        )
+    }
+}
+
+@Composable
+private fun PrayerOffsetDialog(
+    prayer: PrayerType,
+    currentOffset: Int,
+    onAdjust: (Int) -> Unit,
+    onReset: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.Tune, contentDescription = null) },
+        title = { Text("${prayer.displayName} Time Offset") },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "Fine-tune when Voco triggers Azan (-15 to +15 min).",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    FilledTonalIconButton(
+                        onClick = { onAdjust(-1) },
+                        enabled = currentOffset > -15,
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(Icons.Default.Remove, contentDescription = "Decrease 1 minute")
+                    }
+                    Text(
+                        text = if (currentOffset > 0) "+${currentOffset} min" else "$currentOffset min",
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontFeatureSettings = "tnum"
+                        ),
+                        fontWeight = FontWeight.Bold
+                    )
+                    FilledTonalIconButton(
+                        onClick = { onAdjust(1) },
+                        enabled = currentOffset < 15,
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Increase 1 minute")
+                    }
+                }
+            }
+        },
+        dismissButton = {
+            if (currentOffset != 0) {
+                TextButton(onClick = onReset) {
+                    Text("Reset")
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Done")
+            }
+        }
+    )
 }
 
 @Composable

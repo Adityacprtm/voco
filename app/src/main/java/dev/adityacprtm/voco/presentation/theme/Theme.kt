@@ -12,37 +12,45 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val VocoDarkColors = darkColorScheme(
-    primary = Color(0xFF7AD8B0),
-    onPrimary = Color(0xFF003825),
-    primaryContainer = Color(0xFF005138),
-    onPrimaryContainer = Color(0xFF96F5CB),
-    secondary = Color(0xFFB3CCC0),
-    onSecondary = Color(0xFF1E352C),
-    secondaryContainer = Color(0xFF354B42),
-    onSecondaryContainer = Color(0xFFCFE9DC),
-    background = Color(0xFF0F1512),
-    surface = Color(0xFF0F1512),
-    surfaceVariant = Color(0xFF1B231F)
+    primary = Color(0xFF6EE7B7),
+    onPrimary = Color(0xFF003824),
+    primaryContainer = Color(0xFF0F3D2E),
+    onPrimaryContainer = Color(0xFFD1FAE5),
+    secondary = Color(0xFFA7C4B8),
+    onSecondary = Color(0xFF163228),
+    secondaryContainer = Color(0xFF1E2B26),
+    onSecondaryContainer = Color(0xFFD7EBE2),
+    background = Color(0xFF0B100E),
+    onBackground = Color(0xFFE6EEE9),
+    surface = Color(0xFF0B100E),
+    onSurface = Color(0xFFE6EEE9),
+    surfaceVariant = Color(0xFF17201C),
+    onSurfaceVariant = Color(0xFF9FB2A9),
+    outlineVariant = Color(0xFF283630)
 )
 
 private val VocoLightColors = lightColorScheme(
     primary = Color(0xFF006C4C),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF96F5CB),
+    primaryContainer = Color(0xFFD1FAE5),
     onPrimaryContainer = Color(0xFF002114),
     secondary = Color(0xFF4C6358),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFCFE9DC),
-    onSecondaryContainer = Color(0xFF092017),
+    secondaryContainer = Color(0xFFE2F1EA),
+    onSecondaryContainer = Color(0xFF0E231A),
     background = Color(0xFFF6FBF7),
+    onBackground = Color(0xFF141D18),
     surface = Color(0xFFF6FBF7),
-    surfaceVariant = Color(0xFFE7F0EA)
+    onSurface = Color(0xFF141D18),
+    surfaceVariant = Color(0xFFE8F1EC),
+    onSurfaceVariant = Color(0xFF42524A),
+    outlineVariant = Color(0xFFC9D8D0)
 )
 
 @Composable
 fun VocoTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
