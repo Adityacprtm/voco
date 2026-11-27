@@ -16,4 +16,4 @@ The repository ships with tiny valid silent MP3 placeholders at:
 Replace both files with your preferred high-quality MP3 recitations (or choose custom local MP3 files at runtime from **Voco Settings → Azan Audio Assets**).
 
 ## Building
-Open the project in **Android Studio** (JDK 17, Android SDK 35) and run `./gradlew assembleDebug` or `./gradlew testDebugUnitTest`.
+Open the project in **Android Studio** (JDK 17, Android SDK 36) and run `./gradlew assembleDebug` or `./gradlew testDebugUnitTest`.
