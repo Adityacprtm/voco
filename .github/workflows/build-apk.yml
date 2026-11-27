@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Debug APK
+    name: Test & Build Debug APK
     runs-on: ubuntu-latest
 
     steps:
@@ -34,6 +34,9 @@ jobs:
           cache-disabled: false
           cache-read-only: ${{ github.ref != 'refs/heads/main' && github.event_name != 'workflow_dispatch' }}
           cache-cleanup: on-success
+
+      - name: Run Unit Tests
+        run: gradle testDebugUnitTest --build-cache --stacktrace
 
       - name: Build Debug APK
         run: gradle assembleDebug --build-cache --stacktrace
