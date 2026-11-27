@@ -1,0 +1,210 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-voco-bg: var(--voco-bg);
+  --color-voco-surface: var(--voco-surface);
+  --color-voco-surface-variant: var(--voco-surface-variant);
+  --color-voco-surface-elevated: var(--voco-surface-elevated);
+  --color-voco-text: var(--voco-text);
+  --color-voco-muted: var(--voco-muted);
+  --color-voco-primary: var(--voco-primary);
+  --color-voco-on-primary: var(--voco-on-primary);
+  --color-voco-primary-container: var(--voco-primary-container);
+  --color-voco-on-primary-container: var(--voco-on-primary-container);
+  --color-voco-secondary: var(--voco-secondary);
+  --color-voco-secondary-container: var(--voco-secondary-container);
+  --color-voco-outline: var(--voco-outline);
+}
+
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  /* Voco Material 3 tokens synced from app/presentation/theme/Theme.kt */
+  --voco-bg: light-dark(#F6FBF7, #0B100E);
+  --voco-surface: light-dark(#FFFFFF, #111815);
+  --voco-surface-variant: light-dark(#E8F1EC, #17201C);
+  --voco-surface-elevated: light-dark(#FFFFFF, #1C2722);
+  --voco-text: light-dark(#141D18, #E6EEE9);
+  --voco-muted: light-dark(#42524A, #9FB2A9);
+  --voco-primary: light-dark(#006C4C, #6EE7B7);
+  --voco-on-primary: light-dark(#FFFFFF, #003824);
+  --voco-primary-container: light-dark(#D1FAE5, #0F3D2E);
+  --voco-on-primary-container: light-dark(#002114, #D1FAE5);
+  --voco-secondary: light-dark(#4C6358, #A7C4B8);
+  --voco-secondary-container: light-dark(#E2F1EA, #1E2B26);
+  --voco-outline: light-dark(#C9D8D0, #283630);
+  --voco-glow: light-dark(rgba(0, 108, 76, 0.11), rgba(110, 231, 183, 0.14));
+  --voco-card-shadow: light-dark(
+    0 1px 2px rgba(20, 29, 24, 0.04), 0 12px 32px -12px rgba(0, 108, 76, 0.09),
+    0 1px 0 rgba(110, 231, 183, 0.06), 0 20px 44px -16px rgba(0, 0, 0, 0.55)
+  );
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--voco-bg);
+    color: var(--voco-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--voco-bg);
+    color: var(--voco-text);
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--voco-primary);
+    outline-offset: 3px;
+  }
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Non-color theme branching for light/dark icons & toggle state (follows system + meta override) */
+.theme-only-dark {
+  display: none;
+}
+.theme-only-light {
+  display: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-only-dark {
+    display: inline-flex;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-only-light {
+    display: none;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-only-dark {
+  display: inline-flex;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-only-light {
+  display: none;
+}
+
+/* Subtle nocturnal ambient glow matching ic_launcher_background.xml (#1A302E -> #0C1210) */
+.voco-ambient {
+  background-image:
+    radial-gradient(64rem 34rem at 50% -6rem, var(--voco-glow), transparent 68%),
+    radial-gradient(36rem 24rem at 88% 12%, light-dark(rgba(0, 108, 76, 0.06), rgba(26, 48, 46, 0.45)), transparent 70%);
+}
+
+.voco-card {
+  background-color: var(--voco-surface);
+  border: 1px solid var(--voco-outline);
+  box-shadow: var(--voco-card-shadow);
+}
+
+/* Progressive enhancement: CSS Scroll-Driven Entry Reveal */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes voco-reveal {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .reveal-on-scroll {
+      animation: voco-reveal auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+  }
+}
+
+/* Native <details> Accordion per modern-web-guidance */
+.voco-accordion details {
+  border-bottom: 1px solid var(--voco-outline);
+}
+
+.voco-accordion details:last-of-type {
+  border-bottom: 0;
+}
+
+.voco-accordion summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  padding-block: 1.15rem;
+  font-weight: 600;
+  color: var(--voco-text);
+  transition: color 0.15s ease;
+}
+
+.voco-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.voco-accordion summary:hover {
+  color: var(--voco-primary);
+}
+
+.voco-accordion summary::before {
+  content: "";
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  flex-shrink: 0;
+  background-color: var(--voco-primary);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5'/%3E%3C/svg%3E") no-repeat center / contain;
+  rotate: -90deg;
+}
+
+.voco-accordion details[open] > summary::before {
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .voco-accordion summary::before {
+    transition: rotate 0.2s ease;
+  }
+}
+
+.voco-accordion details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.voco-accordion details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .voco-accordion details::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.28s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}

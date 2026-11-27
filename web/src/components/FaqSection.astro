@@ -1,0 +1,25 @@
+---
+import { faqs } from "../data/faq";
+---
+
+<section id="faq" aria-labelledby="faq-heading" class="border-t border-voco-outline/70 bg-voco-surface-variant/35 py-20 sm:py-28">
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+    <div class="text-center">
+      <p class="text-xs font-semibold tracking-widest text-voco-primary uppercase">FAQ</p>
+      <h2 id="faq-heading" class="mt-2.5 text-3xl font-bold tracking-tight text-voco-text sm:text-4xl">
+        Common questions
+      </h2>
+    </div>
+
+    <div class="voco-accordion voco-card mt-10 rounded-3xl px-6 py-2 sm:px-8">
+      {faqs.map((item) => (
+        <details>
+          <summary>{item.q}</summary>
+          <p class="pb-5 pl-7 text-sm leading-relaxed text-voco-muted">
+            {item.a}
+          </p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,123 @@
+---
+import { Font } from "astro:assets";
+import { faqs } from "../data/faq";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Voco — Automated Prayer Time & Google Cast Azan Player for Android",
+  description = "Run Voco 24/7 on a dedicated Android device to automatically stream Azan audio to Google Nest, Home, and Chromecast speakers over local Wi-Fi — with 60-day offline caching and smart volume restoration.",
+} = Astro.props;
+
+const siteUrl = (Astro.site?.toString() ?? "https://voco.adityacprtm.dev/").replace(/\/?$/, "/");
+const canonicalUrl = new URL(Astro.url.pathname.replace(/^\//, ""), siteUrl).toString();
+const ogImageUrl = new URL("og-image.png", siteUrl).toString();
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      name: "Voco",
+      alternateName: "Voco Azan Cast Player",
+      description,
+      url: canonicalUrl,
+      image: ogImageUrl,
+      operatingSystem: "Android 8.0+",
+      applicationCategory: "UtilitiesApplication",
+      softwareVersion: "1.0.0",
+      isAccessibleForFree: true,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+      downloadUrl: "https://github.com/Adityacprtm/voco/actions/workflows/build-apk.yml",
+      featureList: [
+        "Offline-first 60-day Islamic prayer schedule cache (MyQuran Kemenag RI & Aladhan API)",
+        "Automated Google Cast Azan streaming to Google Nest, Home, and Chromecast speakers over local Wi-Fi",
+        "Embedded Ktor CIO HTTP server with Range support for built-in or custom MP3 recitations",
+        "Automatic speaker volume and mute state restoration after Azan playback",
+        "Doze-safe exact alarms, Foreground Service with WakeLock, and automatic reboot recovery",
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faqs.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        const stored = localStorage.getItem("color-scheme");
+        if (stored === "light" || stored === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      } catch {}
+    </script>
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#F6FBF7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B100E" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <!-- OpenGraph -->
+    <meta property="og:site_name" content="Voco" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Voco — Automated Prayer Time & Google Cast Azan Player for Android" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content="Voco — Automated Prayer Time & Google Cast Azan Player for Android" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <Font cssVariable="--font-sans" preload />
+    <Font cssVariable="--font-mono" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body class="min-h-dvh antialiased selection:bg-voco-primary-container selection:text-voco-on-primary-container">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-voco-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-voco-on-primary"
+    >
+      Skip to content
+    </a>
+
+    <slot />
+  </body>
+</html>

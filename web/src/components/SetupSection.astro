@@ -1,0 +1,105 @@
+---
+const checklist = [
+  {
+    title: "Grant Alarms & Reminders",
+    detail: "Allows SCHEDULE_EXACT_ALARM so prayer triggers fire on the exact second even in Android Doze mode.",
+  },
+  {
+    title: "Allow Notifications",
+    detail: "Enables POST_NOTIFICATIONS for the active mediaPlayback Foreground Service status while casting.",
+  },
+  {
+    title: "Disable Battery Optimization",
+    detail: "Prevents Android from throttling background wakeups on your dedicated always-on home device.",
+  },
+  {
+    title: "Join the Same Home Wi-Fi LAN",
+    detail: "Connect both the Android device and your Google Nest / Home speaker to the same Wi-Fi network.",
+  },
+];
+---
+
+<section id="setup" aria-labelledby="setup-heading" class="py-20 sm:py-28">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="grid items-start gap-10 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-6">
+        <p class="text-xs font-semibold tracking-widest text-voco-primary uppercase">Get Started</p>
+        <h2 id="setup-heading" class="mt-2.5 text-3xl font-bold tracking-tight text-voco-text sm:text-4xl">
+          Always-on device checklist
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-voco-muted">
+          Install Voco on a dedicated Android phone or tablet (Android 8.0+ / API 26), then clear the four items in the built-in <strong class="font-semibold text-voco-text">Device Health</strong> banner until it reads <span class="font-semibold text-voco-primary">24/7 Ready</span>.
+        </p>
+
+        <ol class="mt-8 space-y-4">
+          {checklist.map((item, idx) => (
+            <li class="flex items-start gap-3.5 rounded-2xl border border-voco-outline bg-voco-surface p-4">
+              <span class="tnum inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-voco-primary-container font-mono text-xs font-bold text-voco-on-primary-container">
+                {idx + 1}
+              </span>
+              <div>
+                <h3 class="text-sm font-semibold text-voco-text">{item.title}</h3>
+                <p class="mt-1 text-sm leading-relaxed text-voco-muted">{item.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="min-w-0 lg:col-span-6">
+        <div class="voco-card reveal-on-scroll overflow-hidden rounded-3xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-voco-outline bg-voco-surface-variant px-5 py-3.5">
+            <div class="flex items-center gap-2">
+              <span class="size-2.5 rounded-full bg-voco-outline" aria-hidden="true"></span>
+              <span class="size-2.5 rounded-full bg-voco-outline" aria-hidden="true"></span>
+              <span class="size-2.5 rounded-full bg-voco-primary" aria-hidden="true"></span>
+              <span class="ml-2 font-mono text-xs font-medium text-voco-muted">Build from source (JDK 17)</span>
+            </div>
+            <span class="font-mono text-[11px] text-voco-muted">dev.adityacprtm.voco</span>
+          </div>
+
+          <div class="p-6">
+            <pre class="overflow-x-auto rounded-2xl border border-voco-outline bg-voco-bg p-4 font-mono text-xs leading-6 text-voco-text"><code><span class="text-voco-muted"># 1. Clone the repository</span>
+git clone https://github.com/Adityacprtm/voco.git
+cd voco
+
+<span class="text-voco-muted"># 2. Run unit tests &amp; build Debug APK</span>
+./gradlew testDebugUnitTest
+./gradlew assembleDebug</code></pre>
+
+            <div class="mt-5 rounded-2xl bg-voco-primary-container/65 p-4 text-sm text-voco-on-primary-container">
+              <p class="font-semibold">Custom Azan Recitations</p>
+              <p class="mt-1 text-xs leading-relaxed opacity-90">
+                Voco ships with placeholder MP3s so it compiles out of the box. Swap in your favorite regular and Fajr MP3 recitations anytime under <strong>Voco Settings &rarr; Azan Audio Assets</strong>.
+              </p>
+            </div>
+
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a
+                href="https://github.com/Adityacprtm/voco/actions/workflows/build-apk.yml"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex h-11 items-center gap-2 rounded-xl bg-voco-primary px-5 text-sm font-semibold text-voco-on-primary transition-opacity hover:opacity-90"
+              >
+                <span>Download Latest CI APK</span>
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" x2="12" y1="15" y2="3" />
+                </svg>
+              </a>
+              <a
+                href="https://github.com/Adityacprtm/voco"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex h-11 items-center gap-2 rounded-xl border border-voco-outline bg-voco-surface-variant px-5 text-sm font-semibold text-voco-text transition-colors hover:border-voco-primary/60"
+              >
+                <span>Browse Source Code</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

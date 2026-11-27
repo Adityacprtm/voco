@@ -1,0 +1,95 @@
+---
+const features = [
+  {
+    eyebrow: "Offline-First Engine",
+    title: "60-day local schedule cache",
+    description:
+      "Fetches official Indonesian schedules via MyQuran API v2 (Kemenag RI) with Aladhan API fallback for global coordinates, then caches the current and next month in Room so Azan never misses even when the internet drops.",
+    highlights: [
+      "Per-prayer enable toggles for Subuh, Dzuhur, Ashar, Maghrib, and Isya",
+      "Fine-grained minute offsets from -15 to +15 min per prayer",
+      "Daily midnight WorkManager sync keeps the 60-day cache topped up",
+    ],
+  },
+  {
+    eyebrow: "Zero-Cloud LAN Streaming",
+    title: "Automated Google Cast over Wi-Fi",
+    description:
+      "Discovers Google Nest, Google Home, and Chromecast speakers or speaker groups over local mDNS via AndroidX MediaRouter and remembers your target routeId for unattended reconnection before every prayer.",
+    highlights: [
+      "Embedded Ktor CIO local HTTP server with PartialContent (HTTP Range)",
+      "Built-in regular & Fajr MP3 recitations, or custom local MP3s via SAF",
+      "Instant 10-second Test Cast button right on the dashboard",
+    ],
+  },
+  {
+    eyebrow: "Smart Volume Automation",
+    title: "Automatic volume restoration",
+    description:
+      "Never leave your living room speaker blasting after prayer. Voco captures your Cast speaker's current volume and mute state, raises it to your Azan level, and restores the exact previous state when playback completes.",
+    highlights: [
+      "Configurable Azan playback volume from 10% to 100%",
+      "Monitors MediaStatus.IDLE_REASON_FINISHED before restoring",
+      "Works cleanly whether the speaker was muted or playing softly",
+    ],
+  },
+  {
+    eyebrow: "Always-On Reliability",
+    title: "Built to run 24/7 on a home device",
+    description:
+      "Designed for a spare Android phone or tablet plugged in at home. Voco combines Doze-safe exact alarms, a mediaPlayback Foreground Service with partial WakeLock, and automatic reboot recovery.",
+    highlights: [
+      "AlarmManager.setExactAndAllowWhileIdle() for exact-second triggers",
+      "Recovers automatically after reboot, app updates, or timezone changes",
+      "Built-in Device Health banner checks alarms, battery, notifications & LAN",
+    ],
+  },
+];
+---
+
+<section id="features" aria-labelledby="features-heading" class="py-20 sm:py-28">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl">
+      <p class="text-xs font-semibold tracking-widest text-voco-primary uppercase">Capabilities</p>
+      <h2 id="features-heading" class="mt-2.5 text-3xl font-bold tracking-tight text-voco-text sm:text-4xl">
+        Engineered for unattended, everyday reliability
+      </h2>
+      <p class="mt-4 text-base leading-relaxed text-voco-muted">
+        Every layer of Voco is built so a dedicated home Android device can quietly handle five daily prayers over your local Wi-Fi without cloud relays or manual intervention.
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-6 md:grid-cols-2">
+      {features.map((feature, index) => (
+        <article class="voco-card reveal-on-scroll flex flex-col justify-between rounded-3xl p-6 sm:p-8">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="rounded-full bg-voco-primary-container px-3 py-1 text-xs font-semibold text-voco-on-primary-container">
+                {feature.eyebrow}
+              </span>
+              <span class="tnum font-mono text-xs text-voco-muted">0{index + 1}</span>
+            </div>
+
+            <h3 class="mt-5 text-xl font-bold tracking-tight text-voco-text">
+              {feature.title}
+            </h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-voco-muted">
+              {feature.description}
+            </p>
+          </div>
+
+          <ul class="mt-6 space-y-2.5 border-t border-voco-outline/70 pt-5 text-sm text-voco-text">
+            {feature.highlights.map((item) => (
+              <li class="flex items-start gap-2.5">
+                <svg class="mt-0.5 size-4 shrink-0 text-voco-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                <span class="leading-snug">{item}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

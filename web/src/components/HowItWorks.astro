@@ -1,0 +1,84 @@
+---
+const steps = [
+  {
+    step: "01",
+    title: "Exact Doze-Safe Trigger",
+    body: "AlarmManager wakes Voco at the exact prayer second—even when the Android device is deep in Doze mode—starting a mediaPlayback Foreground Service with a partial WakeLock.",
+    tag: "AlarmManager + WakeLock",
+  },
+  {
+    step: "02",
+    title: "Local LAN Audio Stream",
+    body: "Voco spins up an embedded Ktor CIO HTTP server with Range support on your home Wi-Fi, reconnects to your saved Google Nest or Home speaker, and streams your built-in or custom MP3.",
+    tag: "Ktor CIO + Google Cast",
+  },
+  {
+    step: "03",
+    title: "Smart Volume Restore",
+    body: "Before audio starts, Voco records the speaker's volume and mute state, plays Azan at your configured volume, waits for IDLE_REASON_FINISHED, and restores the original level.",
+    tag: "CastAzanController",
+  },
+];
+
+const stack = [
+  "Kotlin 2.2",
+  "Jetpack Compose",
+  "Material 3",
+  "Room 2.8",
+  "DataStore",
+  "Ktor CIO 3.6",
+  "Google Cast SDK",
+  "Dagger Hilt",
+  "WorkManager",
+  "Retrofit 3",
+];
+---
+
+<section id="how-it-works" aria-labelledby="how-heading" class="border-y border-voco-outline/70 bg-voco-surface-variant/45 py-20 sm:py-28">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl">
+      <p class="text-xs font-semibold tracking-widest text-voco-primary uppercase">Architecture</p>
+      <h2 id="how-heading" class="mt-2.5 text-3xl font-bold tracking-tight text-voco-text sm:text-4xl">
+        How a prayer triggers over your local Wi-Fi
+      </h2>
+      <p class="mt-4 text-base leading-relaxed text-voco-muted">
+        No cloud server in the middle. Everything runs locally between your always-on Android device and your Google Cast speaker on the same LAN.
+      </p>
+    </div>
+
+    <ol class="mt-12 grid gap-6 lg:grid-cols-3">
+      {steps.map((item) => (
+        <li class="voco-card reveal-on-scroll relative flex flex-col justify-between rounded-3xl p-6 sm:p-7">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="inline-flex size-10 items-center justify-center rounded-2xl bg-voco-primary-container font-mono text-sm font-bold text-voco-on-primary-container tnum">
+                {item.step}
+              </span>
+              <span class="rounded-lg border border-voco-outline bg-voco-surface-variant px-2.5 py-1 font-mono text-[11px] text-voco-muted">
+                {item.tag}
+              </span>
+            </div>
+            <h3 class="mt-5 text-lg font-bold text-voco-text">{item.title}</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-voco-muted">{item.body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <div class="mt-12 rounded-3xl border border-voco-outline bg-voco-surface p-5 sm:p-6">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="text-xs font-semibold tracking-wider text-voco-muted uppercase">Modern Native Android Stack</p>
+          <p class="mt-0.5 text-sm text-voco-muted">Clean Architecture + MVVM &bull; Android 8.0+ (API 26+) &bull; Open Source</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          {stack.map((tech) => (
+            <span class="rounded-full border border-voco-outline bg-voco-surface-variant px-3 py-1 font-mono text-xs font-medium text-voco-text">
+              {tech}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
