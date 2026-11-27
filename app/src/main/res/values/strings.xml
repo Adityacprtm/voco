@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Voco</string>
+    <string name="notification_channel_azan_name">Azan Cast Playback</string>
+    <string name="notification_channel_azan_desc">Active status notifications while casting Azan to Google Cast speakers.</string>
+</resources>
