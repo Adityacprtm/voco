@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -23,10 +24,13 @@ import dev.adityacprtm.voco.cast.NetworkAndHealthInspector
 import dev.adityacprtm.voco.domain.model.PrayerType
 import dev.adityacprtm.voco.domain.repository.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,8 +51,10 @@ class AzanPlaybackService : Service() {
     @Inject lateinit var networkInspector: NetworkAndHealthInspector
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var activePlaybackJob: Job? = null
+    @Volatile private var activePlaybackJob: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
+    private var wifiLock: WifiManager.WifiLock? = null
+    private var multicastLock: WifiManager.MulticastLock? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -67,22 +73,22 @@ class AzanPlaybackService : Service() {
                 val prayer = PrayerType.fromNameOrNull(intent.getStringExtra(EXTRA_PRAYER_TYPE))
                     ?: PrayerType.DZUHUR
                 startForegroundWithStatus("Preparing Azan ${prayer.displayName}...")
-                launchCastPlayback(prayer = prayer, isTestClip = false)
+                launchCastPlayback(prayer = prayer, isTestClip = false, startId = startId)
             }
             ACTION_TEST_CAST -> {
                 startForegroundWithStatus("Testing Voco Cast connection...")
-                launchCastPlayback(prayer = PrayerType.DZUHUR, isTestClip = true)
+                launchCastPlayback(prayer = PrayerType.DZUHUR, isTestClip = true, startId = startId)
             }
             else -> stopSelf()
         }
         return START_NOT_STICKY
     }
 
-    private fun launchCastPlayback(prayer: PrayerType, isTestClip: Boolean) {
-        activePlaybackJob?.cancel()
-        acquireWakeLock()
-
-        activePlaybackJob = serviceScope.launch {
+    private fun launchCastPlayback(prayer: PrayerType, isTestClip: Boolean, startId: Int) {
+        val previousJob = activePlaybackJob
+        val currentJob = serviceScope.launch(start = CoroutineStart.LAZY) {
+            previousJob?.cancelAndJoin()
+            acquireLocks()
             try {
                 val settings = settingsRepository.getCurrentSettings()
                 val routeId = settings.savedCastRouteId
@@ -93,7 +99,7 @@ class AzanPlaybackService : Service() {
                     return@launch
                 }
 
-                val lanIp = networkInspector.getLocalWifiIpAddress()
+                val lanIp = awaitLocalWifiIpAddress()
                 if (lanIp.isNullOrBlank()) {
                     publishState(PlaybackUiState.Error("Wi-Fi disconnected. Cannot stream audio over LAN."))
                     return@launch
@@ -116,6 +122,7 @@ class AzanPlaybackService : Service() {
 
                 val result = castAzanController.castAudioAndRestoreVolume(
                     targetRouteId = routeId,
+                    targetDeviceName = settings.savedCastDeviceName,
                     streamUrl = streamUrl,
                     title = if (isTestClip) "Voco Test Clip" else "Azan ${prayer.displayName}",
                     targetVolume = settings.azanVolume,
@@ -134,17 +141,31 @@ class AzanPlaybackService : Service() {
                     }
                 }
             } finally {
-                localAudioServer.stop()
-                releaseWakeLock()
-                stopSelf()
+                if (activePlaybackJob === coroutineContext[Job]) {
+                    localAudioServer.stop()
+                    releaseLocks()
+                    stopSelf(startId)
+                }
             }
         }
+        activePlaybackJob = currentJob
+        currentJob.start()
+    }
+
+    private suspend fun awaitLocalWifiIpAddress(): String? {
+        repeat(WIFI_WAKE_RETRIES) { attempt ->
+            networkInspector.getLocalWifiIpAddress()?.let { return it }
+            if (attempt < WIFI_WAKE_RETRIES - 1) {
+                delay(WIFI_WAKE_POLL_MS)
+            }
+        }
+        return null
     }
 
     private fun stopPlaybackAndSelf() {
         activePlaybackJob?.cancel()
         localAudioServer.stop()
-        releaseWakeLock()
+        releaseLocks()
         publishState(PlaybackUiState.Idle)
         stopSelf()
     }
@@ -205,17 +226,50 @@ class AzanPlaybackService : Service() {
         nm.createNotificationChannel(channel)
     }
 
-    private fun acquireWakeLock() {
-        releaseWakeLock()
+    @Synchronized
+    private fun acquireLocks() {
+        releaseLocks()
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "voco:AzanCastWakeLock").apply {
             setReferenceCounted(false)
-            acquire(8 * 60 * 1_000L) // 8-minute safety ceiling
+            acquire(10 * 60 * 1_000L) // 10-minute safety ceiling
+        }
+
+        val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+        if (wifiManager != null) {
+            val wifiMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+            } else {
+                @Suppress("DEPRECATION")
+                WifiManager.WIFI_MODE_FULL_HIGH_PERF
+            }
+            wifiLock = runCatching {
+                wifiManager.createWifiLock(wifiMode, "voco:AzanCastWifiLock").apply {
+                    setReferenceCounted(false)
+                    acquire()
+                }
+            }.onFailure {
+                Log.w(TAG, "Unable to acquire WifiLock: ${it.message}")
+            }.getOrNull()
+
+            multicastLock = runCatching {
+                wifiManager.createMulticastLock("voco:AzanCastMulticastLock").apply {
+                    setReferenceCounted(false)
+                    acquire()
+                }
+            }.onFailure {
+                Log.w(TAG, "Unable to acquire MulticastLock: ${it.message}")
+            }.getOrNull()
         }
     }
 
-    private fun releaseWakeLock() {
-        wakeLock?.let { if (it.isHeld) it.release() }
+    @Synchronized
+    private fun releaseLocks() {
+        multicastLock?.let { if (it.isHeld) runCatching { it.release() } }
+        multicastLock = null
+        wifiLock?.let { if (it.isHeld) runCatching { it.release() } }
+        wifiLock = null
+        wakeLock?.let { if (it.isHeld) runCatching { it.release() } }
         wakeLock = null
     }
 
@@ -223,7 +277,7 @@ class AzanPlaybackService : Service() {
         activePlaybackJob?.cancel()
         serviceScope.cancel()
         localAudioServer.stop()
-        releaseWakeLock()
+        releaseLocks()
         super.onDestroy()
     }
 
@@ -237,6 +291,8 @@ class AzanPlaybackService : Service() {
         private const val TAG = "AzanPlaybackService"
         private const val CHANNEL_ID = "voco_azan_playback"
         private const val NOTIFICATION_ID = 4001
+        private const val WIFI_WAKE_RETRIES = 10
+        private const val WIFI_WAKE_POLL_MS = 500L
 
         const val ACTION_PLAY_AZAN = "dev.adityacprtm.voco.action.PLAY_AZAN"
         const val ACTION_TEST_CAST = "dev.adityacprtm.voco.action.TEST_CAST"

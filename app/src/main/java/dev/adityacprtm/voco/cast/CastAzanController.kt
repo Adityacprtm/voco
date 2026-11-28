@@ -11,11 +11,12 @@ import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.SessionManagerListener
 import com.google.android.gms.cast.framework.media.RemoteMediaClient
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,6 +38,7 @@ class CastAzanController @Inject constructor(
 
     suspend fun castAudioAndRestoreVolume(
         targetRouteId: String,
+        targetDeviceName: String? = null,
         streamUrl: String,
         title: String,
         targetVolume: Float,
@@ -47,11 +49,13 @@ class CastAzanController @Inject constructor(
             runCatching { CastContext.getSharedInstance(context) }.getOrNull()
         } ?: return PlaybackResult.Failed("Google Play Services / Cast SDK unavailable on this device")
 
-        val session = connectToRoute(castContext, targetRouteId)
+        val session = connectToRoute(castContext, targetRouteId, targetDeviceName)
             ?: return PlaybackResult.Failed("Could not connect to saved Cast speaker. Ensure it is online on the same Wi-Fi.")
 
         var previousVolume: Double? = null
         var previousMute: Boolean? = null
+        var activeRemoteClient: RemoteMediaClient? = null
+        var wasCancelled = false
 
         return try {
             withContext(Dispatchers.Main) {
@@ -68,6 +72,7 @@ class CastAzanController @Inject constructor(
 
             val remoteClient = withContext(Dispatchers.Main) { session.remoteMediaClient }
                 ?: return PlaybackResult.Failed("Cast session started without RemoteMediaClient")
+            activeRemoteClient = remoteClient
 
             loadMedia(remoteClient, streamUrl, title)
 
@@ -81,19 +86,38 @@ class CastAzanController @Inject constructor(
             }
 
             PlaybackResult.Completed
+        } catch (e: CancellationException) {
+            wasCancelled = true
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Cast Azan playback failed", e)
             PlaybackResult.Failed(e.message ?: "Unexpected Cast playback error")
         } finally {
-            if (restoreOriginalVolume && previousVolume != null) {
-                withContext(Dispatchers.Main) {
+            withContext(Dispatchers.Main + NonCancellable) {
+                var needsFlush = false
+                if (wasCancelled) {
+                    runCatching { activeRemoteClient?.stop() }
+                    needsFlush = activeRemoteClient != null
+                }
+                val volumeToRestore = previousVolume
+                if (restoreOriginalVolume && volumeToRestore != null) {
                     runCatching {
-                        session.volume = previousVolume!!
+                        session.volume = volumeToRestore
                         previousMute?.let { session.isMute = it }
-                        Log.i(TAG, "Restored Cast volume to $previousVolume (mute=$previousMute)")
+                        Log.i(TAG, "Restored Cast volume to $volumeToRestore (mute=$previousMute)")
                     }.onFailure {
                         Log.w(TAG, "Failed to restore original Cast volume: ${it.message}")
                     }
+                    needsFlush = true
+                }
+                if (needsFlush) {
+                    delay(VOLUME_RESTORE_FLUSH_MS)
+                }
+                // Release the Cast session cleanly so no stale route/session lingers during idle
+                runCatching {
+                    castContext.sessionManager.endCurrentSession(false)
+                }.onFailure {
+                    Log.w(TAG, "Failed to end Cast session cleanly: ${it.message}")
                 }
             }
         }
@@ -101,43 +125,109 @@ class CastAzanController @Inject constructor(
 
     private suspend fun connectToRoute(
         castContext: CastContext,
-        targetRouteId: String
+        targetRouteId: String,
+        targetDeviceName: String?
     ): CastSession? {
-        val currentSession = withContext(Dispatchers.Main) {
-            castContext.sessionManager.currentCastSession
-        }
-        if (currentSession != null && currentSession.isConnected) {
-            return currentSession
-        }
+        for (attempt in 1..MAX_CONNECT_ATTEMPTS) {
+            checkExistingSession(castContext, targetRouteId, targetDeviceName)?.let { return it }
 
+            Log.i(TAG, "Cast connect attempt $attempt/$MAX_CONNECT_ATTEMPTS for routeId=$targetRouteId name=$targetDeviceName")
+            val session = attemptConnectOnce(castContext, targetRouteId, targetDeviceName)
+            if (session != null) return session
+            if (attempt < MAX_CONNECT_ATTEMPTS) {
+                delay(RETRY_BACKOFF_MS)
+            }
+        }
+        return null
+    }
+
+    private suspend fun checkExistingSession(
+        castContext: CastContext,
+        targetRouteId: String,
+        targetDeviceName: String?
+    ): CastSession? {
+        val targetDeviceId = targetRouteId.substringAfterLast(':', missingDelimiterValue = "")
+        val (reusableSession, shouldResetExisting) = withContext(Dispatchers.Main) {
+            val currentSession = castContext.sessionManager.currentCastSession
+            if (currentSession == null || !currentSession.isConnected) {
+                return@withContext Pair<CastSession?, Boolean>(null, false)
+            }
+            val connectedDevice = currentSession.castDevice
+            val matchesTarget = connectedDevice != null && (
+                (targetDeviceId.isNotBlank() && connectedDevice.deviceId == targetDeviceId) ||
+                    (!targetDeviceName.isNullOrBlank() && connectedDevice.friendlyName.equals(targetDeviceName, ignoreCase = true))
+                )
+            if (matchesTarget) {
+                Log.i(TAG, "Reusing active CastSession for ${connectedDevice.friendlyName}")
+                Pair(currentSession, false)
+            } else {
+                Log.i(TAG, "Ending active CastSession (${connectedDevice?.friendlyName}) before connecting to $targetDeviceName")
+                castContext.sessionManager.endCurrentSession(false)
+                Pair(null, true)
+            }
+        }
+        if (shouldResetExisting) {
+            delay(ROUTE_RESET_DELAY_MS)
+        }
+        return reusableSession
+    }
+
+    private suspend fun attemptConnectOnce(
+        castContext: CastContext,
+        targetRouteId: String,
+        targetDeviceName: String?
+    ): CastSession? {
         discoveryManager.startDiscovery()
         try {
-            // Wait up to 12 seconds for mDNS route discovery to find the saved Nest speaker
-            val route = withTimeoutOrNull(ROUTE_DISCOVERY_TIMEOUT_MS) {
-                var found = discoveryManager.findRouteById(targetRouteId)
+            var route = withTimeoutOrNull(ROUTE_DISCOVERY_TIMEOUT_MS) {
+                var found = discoveryManager.findRoute(targetRouteId, targetDeviceName)
                 while (found == null) {
                     delay(500)
-                    found = discoveryManager.findRouteById(targetRouteId)
+                    found = discoveryManager.findRoute(targetRouteId, targetDeviceName)
                 }
                 found
-            } ?: return null
+            } ?: run {
+                val summary = discoveryManager.getDiscoveredRouteSummary()
+                Log.w(TAG, "Route discovery timed out after ${ROUTE_DISCOVERY_TIMEOUT_MS}ms. Discovered routes: $summary")
+                return null
+            }
+
+            val wasSelected = withContext(Dispatchers.Main) { route.isSelected }
+            Log.i(TAG, "Found Cast route: name=${route.name}, id=${route.id}, selected=$wasSelected")
+
+            // If MediaRouter still considers the route selected without an active CastSession,
+            // selectRoute() is a no-op; reset to default route first so a fresh session starts.
+            if (wasSelected) {
+                Log.w(TAG, "Route is already selected without an active session; resetting route before re-selecting")
+                discoveryManager.unselectToDefault()
+                delay(ROUTE_RESET_DELAY_MS)
+                route = discoveryManager.findRoute(targetRouteId, targetDeviceName) ?: route
+            }
 
             val sessionDeferred = CompletableDeferred<CastSession?>()
             val listener = object : SessionManagerListener<CastSession> {
-                override fun onSessionStarting(session: CastSession) = Unit
+                override fun onSessionStarting(session: CastSession) {
+                    Log.d(TAG, "Cast session starting...")
+                }
                 override fun onSessionStarted(session: CastSession, sessionId: String) {
+                    Log.i(TAG, "Cast session started: $sessionId")
                     sessionDeferred.complete(session)
                 }
                 override fun onSessionStartFailed(session: CastSession, error: Int) {
+                    Log.e(TAG, "Cast session start failed with error=$error")
                     sessionDeferred.complete(null)
                 }
                 override fun onSessionEnding(session: CastSession) = Unit
                 override fun onSessionEnded(session: CastSession, error: Int) = Unit
-                override fun onSessionResuming(session: CastSession, sessionId: String) = Unit
+                override fun onSessionResuming(session: CastSession, sessionId: String) {
+                    Log.d(TAG, "Cast session resuming: $sessionId")
+                }
                 override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) {
+                    Log.i(TAG, "Cast session resumed (wasSuspended=$wasSuspended)")
                     sessionDeferred.complete(session)
                 }
                 override fun onSessionResumeFailed(session: CastSession, error: Int) {
+                    Log.e(TAG, "Cast session resume failed with error=$error")
                     sessionDeferred.complete(null)
                 }
                 override fun onSessionSuspended(session: CastSession, reason: Int) = Unit
@@ -149,14 +239,20 @@ class CastAzanController @Inject constructor(
             }
 
             return try {
-                withTimeoutOrNull(SESSION_CONNECT_TIMEOUT_MS) { sessionDeferred.await() }
+                val connected = withTimeoutOrNull(SESSION_CONNECT_TIMEOUT_MS) { sessionDeferred.await() }
+                if (connected == null) {
+                    Log.w(TAG, "Cast session connect returned null or timed out after ${SESSION_CONNECT_TIMEOUT_MS}ms")
+                }
+                connected
             } finally {
-                withContext(Dispatchers.Main) {
+                withContext(Dispatchers.Main + NonCancellable) {
                     castContext.sessionManager.removeSessionManagerListener(listener, CastSession::class.java)
                 }
             }
         } finally {
-            discoveryManager.stopDiscovery()
+            withContext(NonCancellable) {
+                discoveryManager.stopDiscovery()
+            }
         }
     }
 
@@ -202,7 +298,7 @@ class CastAzanController @Inject constructor(
                             reason == MediaStatus.IDLE_REASON_CANCELED ||
                             reason == MediaStatus.IDLE_REASON_INTERRUPTED ||
                             reason == MediaStatus.IDLE_REASON_ERROR
-                        if (sawPlaybackStart && finished) {
+                        if (reason == MediaStatus.IDLE_REASON_ERROR || (sawPlaybackStart && finished)) {
                             completed.complete(Unit)
                         }
                     }
@@ -215,11 +311,14 @@ class CastAzanController @Inject constructor(
         }
 
         try {
-            withTimeout(MAX_AZAN_PLAYBACK_MS) {
+            val finishedInTime = withTimeoutOrNull(MAX_AZAN_PLAYBACK_MS) {
                 completed.await()
             }
+            if (finishedInTime == null) {
+                Log.w(TAG, "Playback completion wait timed out after ${MAX_AZAN_PLAYBACK_MS}ms")
+            }
         } finally {
-            withContext(Dispatchers.Main) {
+            withContext(Dispatchers.Main + NonCancellable) {
                 remoteClient.unregisterCallback(callback)
             }
         }
@@ -227,8 +326,12 @@ class CastAzanController @Inject constructor(
 
     companion object {
         private const val TAG = "CastAzanController"
-        private const val ROUTE_DISCOVERY_TIMEOUT_MS = 12_000L
+        private const val MAX_CONNECT_ATTEMPTS = 2
+        private const val ROUTE_DISCOVERY_TIMEOUT_MS = 20_000L
         private const val SESSION_CONNECT_TIMEOUT_MS = 15_000L
+        private const val ROUTE_RESET_DELAY_MS = 400L
+        private const val RETRY_BACKOFF_MS = 1_500L
+        private const val VOLUME_RESTORE_FLUSH_MS = 300L
         private const val TEST_CLIP_DURATION_MS = 10_000L
         private const val MAX_AZAN_PLAYBACK_MS = 7 * 60 * 1_000L
     }
