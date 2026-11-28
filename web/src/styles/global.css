@@ -7,16 +7,21 @@
   --color-voco-bg: var(--voco-bg);
   --color-voco-surface: var(--voco-surface);
   --color-voco-surface-variant: var(--voco-surface-variant);
-  --color-voco-surface-elevated: var(--voco-surface-elevated);
   --color-voco-text: var(--voco-text);
   --color-voco-muted: var(--voco-muted);
   --color-voco-primary: var(--voco-primary);
   --color-voco-on-primary: var(--voco-on-primary);
   --color-voco-primary-container: var(--voco-primary-container);
   --color-voco-on-primary-container: var(--voco-on-primary-container);
-  --color-voco-secondary: var(--voco-secondary);
-  --color-voco-secondary-container: var(--voco-secondary-container);
   --color-voco-outline: var(--voco-outline);
+  --color-voco-divider: var(--voco-divider);
+  --color-voco-hero-start: var(--voco-hero-start);
+  --color-voco-hero-end: var(--voco-hero-end);
+  --color-voco-hero-border: var(--voco-hero-border);
+  --color-voco-hero-pill: var(--voco-hero-pill);
+  --color-voco-hero-text: var(--voco-hero-text);
+  --color-voco-hero-muted: var(--voco-hero-muted);
+  --color-voco-next-row: var(--voco-next-row);
 }
 
 :root {
@@ -29,25 +34,26 @@
     color-scheme: light;
   }
 
-  /* Voco Material 3 tokens synced from app/presentation/theme/Theme.kt */
-  --voco-bg: light-dark(#F6FBF7, #0B100E);
-  --voco-surface: light-dark(#FFFFFF, #111815);
-  --voco-surface-variant: light-dark(#E8F1EC, #17201C);
-  --voco-surface-elevated: light-dark(#FFFFFF, #1C2722);
-  --voco-text: light-dark(#141D18, #E6EEE9);
-  --voco-muted: light-dark(#42524A, #9FB2A9);
+  /* Voco v1.1.0 tokens synced 1:1 from app/presentation/theme/Theme.kt */
+  --voco-bg: light-dark(#F4F8F6, #080D0B);
+  --voco-surface: light-dark(#FFFFFF, #101714);
+  --voco-surface-variant: light-dark(#E9F1ED, #16201C);
+  --voco-text: light-dark(#101C16, #EDF5F0);
+  --voco-muted: light-dark(#4D6057, #8FA59B);
   --voco-primary: light-dark(#006C4C, #6EE7B7);
-  --voco-on-primary: light-dark(#FFFFFF, #003824);
+  --voco-on-primary: light-dark(#FFFFFF, #042419);
   --voco-primary-container: light-dark(#D1FAE5, #0F3D2E);
-  --voco-on-primary-container: light-dark(#002114, #D1FAE5);
-  --voco-secondary: light-dark(#4C6358, #A7C4B8);
-  --voco-secondary-container: light-dark(#E2F1EA, #1E2B26);
-  --voco-outline: light-dark(#C9D8D0, #283630);
-  --voco-glow: light-dark(rgba(0, 108, 76, 0.11), rgba(110, 231, 183, 0.14));
-  --voco-card-shadow: light-dark(
-    0 1px 2px rgba(20, 29, 24, 0.04), 0 12px 32px -12px rgba(0, 108, 76, 0.09),
-    0 1px 0 rgba(110, 231, 183, 0.06), 0 20px 44px -16px rgba(0, 0, 0, 0.55)
-  );
+  --voco-on-primary-container: light-dark(#042419, #DCFCE7);
+  --voco-outline: light-dark(#D9E5DF, #202E28);
+  --voco-divider: light-dark(#E6EFEA, #1B2621);
+
+  --voco-hero-start: light-dark(#E1F5EC, #0E3427);
+  --voco-hero-end: light-dark(#D0ECDF, #091B15);
+  --voco-hero-border: light-dark(#A7DBC5, #1E4A3A);
+  --voco-hero-pill: light-dark(#C2E7D7, #153429);
+  --voco-hero-text: light-dark(#07251A, #EDF5F0);
+  --voco-hero-muted: light-dark(#36594B, #9BB6A9);
+  --voco-next-row: light-dark(#E5F6EE, #112921);
 }
 
 @layer base {
@@ -82,7 +88,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Non-color theme branching for light/dark icons & toggle state (follows system + meta override) */
+.voco-hero-card {
+  background: linear-gradient(135deg, var(--voco-hero-start) 0%, var(--voco-hero-end) 100%);
+  border: 1px solid var(--voco-hero-border);
+  color: var(--voco-hero-text);
+}
+
+/* Non-color theme branching for light/dark icons & toggle state */
 .theme-only-dark {
   display: none;
 }
@@ -106,44 +118,9 @@
   display: none;
 }
 
-/* Subtle nocturnal ambient glow matching ic_launcher_background.xml (#1A302E -> #0C1210) */
-.voco-ambient {
-  background-image:
-    radial-gradient(64rem 34rem at 50% -6rem, var(--voco-glow), transparent 68%),
-    radial-gradient(36rem 24rem at 88% 12%, light-dark(rgba(0, 108, 76, 0.06), rgba(26, 48, 46, 0.45)), transparent 70%);
-}
-
-.voco-card {
-  background-color: var(--voco-surface);
-  border: 1px solid var(--voco-outline);
-  box-shadow: var(--voco-card-shadow);
-}
-
-/* Progressive enhancement: CSS Scroll-Driven Entry Reveal */
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes voco-reveal {
-      from {
-        opacity: 0;
-        transform: translateY(20px) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .reveal-on-scroll {
-      animation: voco-reveal auto linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
-    }
-  }
-}
-
-/* Native <details> Accordion per modern-web-guidance */
+/* Native <details> Accordion */
 .voco-accordion details {
-  border-bottom: 1px solid var(--voco-outline);
+  border-bottom: 1px solid var(--voco-divider);
 }
 
 .voco-accordion details:last-of-type {
@@ -154,9 +131,10 @@
   list-style: none;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  justify-content: space-between;
+  gap: 1rem;
   cursor: pointer;
-  padding-block: 1.15rem;
+  padding-block: 1.25rem;
   font-weight: 600;
   color: var(--voco-text);
   transition: color 0.15s ease;
@@ -170,41 +148,23 @@
   color: var(--voco-primary);
 }
 
-.voco-accordion summary::before {
+.voco-accordion summary::after {
   content: "";
   inline-size: 1.1em;
   block-size: 1.1em;
   flex-shrink: 0;
-  background-color: var(--voco-primary);
+  background-color: var(--voco-muted);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5'/%3E%3C/svg%3E") no-repeat center / contain;
-  rotate: -90deg;
-}
-
-.voco-accordion details[open] > summary::before {
   rotate: 0deg;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .voco-accordion summary::before {
-    transition: rotate 0.2s ease;
-  }
-}
-
-.voco-accordion details::details-content {
-  interpolate-size: allow-keywords;
-  overflow: clip;
-  contain: layout;
-}
-
-.voco-accordion details:not([open])::details-content {
-  block-size: 0;
+.voco-accordion details[open] > summary::after {
+  background-color: var(--voco-primary);
+  rotate: 180deg;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .voco-accordion details::details-content {
-    transition: block-size, content-visibility, display;
-    transition-duration: 0.28s;
-    transition-timing-function: ease-in-out;
-    transition-behavior: allow-discrete;
+  .voco-accordion summary::after {
+    transition: rotate 0.2s ease, background-color 0.15s ease;
   }
 }

@@ -8,74 +8,96 @@ const prayers = [
 ];
 ---
 
-<div class="relative mx-auto w-full max-w-[356px]">
-  <!-- Ambient emerald halo behind device -->
-  <div
-    aria-hidden="true"
-    class="pointer-events-none absolute -inset-6 rounded-[3rem] bg-voco-primary/15 blur-3xl"
-  ></div>
+<div class="mx-auto w-full max-w-[364px]">
+  <!-- Flat-bordered Android device frame mirroring v1.1.0 UI -->
+  <div class="overflow-hidden rounded-[2.25rem] border border-voco-outline bg-voco-bg p-3">
+    <!-- Android Top Bar -->
+    <div class="flex items-center justify-between px-2 pt-1.5 pb-3">
+      <div class="flex items-center gap-2">
+        <!-- Vector Voco crescent-wave brand mark -->
+        <svg class="size-5.5 text-voco-primary" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path
+            d="M14.2 5.2A8.8 8.8 0 1 0 21.8 18.6A6.8 6.8 0 1 1 14.2 5.2Z"
+            fill="currentColor"
+          />
+          <path
+            d="M16.4 8.2A6.2 6.2 0 0 1 21.4 13.2"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linecap="round"
+          />
+          <path
+            d="M16.8 4.8A9.6 9.6 0 0 1 24.4 12.6"
+            stroke="currentColor"
+            stroke-opacity="0.72"
+            stroke-width="2.1"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span class="text-base font-bold tracking-tight text-voco-text">Voco</span>
+      </div>
 
-  <!-- Android device frame -->
-  <div class="voco-card relative overflow-hidden rounded-[2.4rem] border-2 border-voco-outline bg-voco-bg p-3">
-    <!-- Status bar -->
-    <div class="flex items-center justify-between px-3 pt-1 pb-2 text-[11px] font-medium text-voco-muted tnum">
-      <span>17:15</span>
-      <div class="h-4 w-16 rounded-full bg-voco-surface-variant" aria-hidden="true"></div>
-      <div class="flex items-center gap-1.5">
-        <span class="inline-block size-2 rounded-full bg-voco-primary" aria-hidden="true"></span>
-        <span>Wi-Fi</span>
+      <div class="flex items-center gap-1.5" aria-hidden="true">
+        <span class="inline-flex size-7.5 items-center justify-center rounded-full border border-voco-outline bg-voco-surface-variant text-voco-text">
+          <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+            <path d="M21 3v5h-5" />
+          </svg>
+        </span>
+        <span class="inline-flex size-7.5 items-center justify-center rounded-full border border-voco-outline bg-voco-surface-variant text-voco-text">
+          <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+        </span>
       </div>
     </div>
 
-    <!-- App TopAppBar -->
-    <div class="flex items-center justify-between px-2.5 py-2">
-      <span class="text-base font-bold tracking-tight text-voco-text">Voco</span>
-      <div class="flex items-center gap-2 text-voco-muted" aria-hidden="true">
-        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
-          <path d="M21 3v5h-5" />
-        </svg>
-        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-        </svg>
-      </div>
-    </div>
-
-    <!-- App Dashboard Stack -->
-    <div class="space-y-2.5 px-1 pb-1.5">
+    <!-- Dashboard Stack -->
+    <div class="space-y-2.5 px-0.5 pb-1">
       <!-- NextPrayerHeroCard -->
-      <div class="rounded-2xl bg-voco-primary-container p-3.5 text-voco-on-primary-container">
-        <div class="flex items-center justify-between text-[11px] font-medium opacity-85">
-          <span>Kota Jakarta Selatan</span>
-          <span class="font-semibold opacity-100">Next: Maghrib</span>
+      <div class="voco-hero-card rounded-[20px] p-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1 text-[10px] font-medium tracking-wider uppercase text-voco-hero-muted">
+            <svg class="size-3 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
+            </svg>
+            <span>Kota Jakarta</span>
+          </span>
+          <span class="rounded-full bg-voco-hero-pill px-2.5 py-0.5 text-[10px] font-semibold text-voco-hero-muted">
+            Kemenag RI &middot; Offline
+          </span>
         </div>
 
-        <div class="mt-2.5 flex items-end justify-between">
-          <div>
-            <p class="text-[10px] font-medium tracking-wider uppercase opacity-70">Starts in</p>
-            <p id="voco-countdown" class="tnum text-[1.7rem] leading-tight font-bold">00:42:18</p>
-          </div>
+        <div class="mt-4 flex items-center gap-1.5">
+          <span class="size-1.5 rounded-full bg-voco-primary" aria-hidden="true"></span>
+          <span class="text-[10px] font-semibold tracking-widest uppercase text-voco-primary">
+            Next Prayer &middot; Maghrib
+          </span>
+        </div>
+
+        <div class="mt-1.5 flex items-end justify-between gap-2">
+          <p id="voco-countdown" class="tnum text-[1.95rem] leading-none font-bold tracking-tight">
+            00:42:18
+          </p>
           <div class="text-right">
-            <p class="text-[10px] font-medium tracking-wider uppercase opacity-70">Today at</p>
-            <p class="tnum text-xl leading-tight font-semibold">17:58</p>
+            <p class="text-[9px] font-semibold tracking-widest uppercase text-voco-hero-muted">Today at</p>
+            <p class="tnum mt-0.5 text-lg leading-none font-semibold">17:58</p>
           </div>
         </div>
-
-        <p class="mt-2 text-[10px] opacity-75">MyQuran (Kemenag RI) &bull; Offline cache active</p>
 
         <!-- Live Cast Banner (revealed when Test Cast is clicked) -->
         <div
           id="cast-live-banner"
-          class="mt-2.5 hidden items-center justify-between gap-2 rounded-xl bg-voco-bg/20 px-2.5 py-2 text-xs"
+          class="mt-3 hidden items-center justify-between gap-2 border-t border-voco-hero-border pt-3 text-xs"
           role="status"
           aria-live="polite"
         >
-          <span class="truncate font-medium" id="cast-live-text">Casting to Living Room Nest…</span>
+          <span class="truncate font-medium" id="cast-live-text">Connecting to Living Room Nest…</span>
           <button
             type="button"
             id="stop-cast-btn"
-            class="shrink-0 rounded-lg bg-voco-on-primary-container px-2.5 py-1 text-[11px] font-semibold text-voco-primary-container transition-opacity hover:opacity-90"
+            class="shrink-0 cursor-pointer rounded-full bg-voco-hero-pill px-3 py-1 text-[11px] font-semibold text-voco-hero-text transition-opacity hover:opacity-85"
           >
             Stop
           </button>
@@ -83,41 +105,43 @@ const prayers = [
       </div>
 
       <!-- DeviceHealthCard (24/7 Ready) -->
-      <div class="flex items-center justify-between rounded-xl bg-voco-surface-variant px-3 py-2 text-xs">
-        <span class="inline-flex items-center gap-1.5 font-semibold text-voco-text">
+      <div class="flex items-center justify-between rounded-[14px] border border-voco-outline bg-voco-surface px-3.5 py-2.5 text-xs">
+        <span class="inline-flex items-center gap-2 font-semibold text-voco-text">
           <svg class="size-3.5 text-voco-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1.2 14.3-3.6-3.6 1.4-1.4 2.2 2.2 4.8-4.8 1.4 1.4Z" />
           </svg>
-          24/7 Ready
+          <span>24/7 Ready</span>
         </span>
         <span class="tnum font-mono text-[11px] text-voco-muted">LAN 192.168.1.42</span>
       </div>
 
       <!-- CastTargetCard -->
-      <div class="rounded-2xl bg-voco-surface-variant p-3">
-        <div class="flex items-center gap-2.5">
-          <svg class="size-4.5 shrink-0 text-voco-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" />
-            <path d="M2 12a9 9 0 0 1 8 8" />
-            <path d="M2 16a5 5 0 0 1 4 4" />
-            <line x1="2" x2="2.01" y1="20" y2="20" />
-          </svg>
+      <div class="rounded-[18px] border border-voco-outline bg-voco-surface p-3.5">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-voco-surface-variant text-voco-primary">
+            <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" />
+              <path d="M2 12a9 9 0 0 1 8 8" />
+              <path d="M2 16a5 5 0 0 1 4 4" />
+              <line x1="2" x2="2.01" y1="20" y2="20" />
+            </svg>
+          </span>
           <div class="min-w-0 flex-1">
             <p class="truncate text-xs font-semibold text-voco-text">Living Room Nest Audio</p>
-            <p id="cast-volume-label" class="truncate text-[11px] text-voco-muted">
-              Azan volume 75% &bull; Auto-restores after Azan
+            <p id="cast-volume-label" class="tnum truncate text-[11px] text-voco-muted">
+              Azan volume 70% &middot; Auto-restore
             </p>
           </div>
         </div>
 
-        <div class="mt-2.5 grid grid-cols-2 gap-2">
-          <span class="inline-flex h-8 items-center justify-center rounded-full border border-voco-outline text-[11px] font-medium text-voco-text">
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <span class="inline-flex h-8.5 items-center justify-center rounded-full border border-voco-outline text-[11px] font-semibold text-voco-text">
             Change Speaker
           </span>
           <button
             type="button"
             id="test-cast-btn"
-            class="inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-full bg-voco-primary text-[11px] font-semibold text-voco-on-primary transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            class="inline-flex h-8.5 cursor-pointer items-center justify-center gap-1 rounded-full bg-voco-primary text-[11px] font-semibold text-voco-on-primary transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M8 5v14l11-7z" />
@@ -128,44 +152,54 @@ const prayers = [
       </div>
 
       <!-- PrayerScheduleCard -->
-      <div class="rounded-2xl bg-voco-surface-variant px-3 py-2.5">
-        <div class="mb-1.5 flex items-center justify-between">
-          <span class="text-xs font-semibold text-voco-text">Prayer Schedule</span>
-          <span class="text-[10px] text-voco-muted">Interactive preview</span>
+      <div class="overflow-hidden rounded-[18px] border border-voco-outline bg-voco-surface">
+        <div class="flex items-center justify-between border-b border-voco-divider px-3.5 py-2.5">
+          <span class="text-xs font-semibold text-voco-text">Today's Schedule</span>
+          <span class="text-[10px] font-medium text-voco-muted">Interactive preview</span>
         </div>
 
-        <ul class="divide-y divide-voco-outline/70">
+        <ul class="divide-y divide-voco-divider">
           {prayers.map((prayer) => (
-            <li class="flex items-center justify-between py-1.5">
-              <div>
-                <div class="flex items-center gap-1.5">
-                  <span class:list={["text-xs", prayer.next ? "font-bold text-voco-primary" : "font-medium text-voco-text"]}>
-                    {prayer.name}
+            <li
+              class:list={[
+                "flex items-center justify-between px-3.5 py-2",
+                prayer.next && "bg-voco-next-row",
+              ]}
+            >
+              <div class="flex min-w-0 items-center gap-1.5">
+                <span
+                  class:list={[
+                    "truncate text-xs",
+                    prayer.next ? "font-semibold text-voco-primary" : "font-normal text-voco-text",
+                  ]}
+                >
+                  {prayer.name}
+                </span>
+                {prayer.next && (
+                  <span class="rounded-full bg-voco-primary px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-voco-on-primary">
+                    NEXT
                   </span>
-                  {prayer.next && (
-                    <span class="rounded bg-voco-primary-container px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-voco-on-primary-container">
-                      NEXT
-                    </span>
-                  )}
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <span class="tnum text-[11px] font-semibold text-voco-text">{prayer.time}</span>
-                  {prayer.offset && (
-                    <span class="tnum text-[10px] font-medium text-voco-primary">{prayer.offset}</span>
-                  )}
-                </div>
+                )}
               </div>
 
-              <label class="relative inline-flex cursor-pointer items-center">
-                <input
-                  type="checkbox"
-                  checked={prayer.enabled}
-                  aria-label={`Toggle ${prayer.name} Azan`}
-                  class="peer sr-only"
-                />
-                <span class="h-5 w-9 rounded-full border border-voco-outline bg-voco-bg transition-colors peer-checked:border-voco-primary peer-checked:bg-voco-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-voco-primary"></span>
-                <span class="pointer-events-none absolute left-0.5 size-3.5 rounded-full bg-voco-muted transition-transform peer-checked:translate-x-4 peer-checked:bg-voco-on-primary"></span>
-              </label>
+              <div class="flex items-center gap-2">
+                {prayer.offset && (
+                  <span class="tnum rounded-full bg-voco-primary-container px-1.5 py-0.5 text-[9px] font-semibold text-voco-on-primary-container">
+                    {prayer.offset}
+                  </span>
+                )}
+                <span class="tnum text-xs font-semibold text-voco-text">{prayer.time}</span>
+                <label class="relative inline-flex cursor-pointer items-center">
+                  <input
+                    type="checkbox"
+                    checked={prayer.enabled}
+                    aria-label={`Toggle ${prayer.name} Azan`}
+                    class="peer sr-only"
+                  />
+                  <span class="h-4.5 w-8 rounded-full border border-voco-outline bg-voco-bg transition-colors peer-checked:border-voco-primary peer-checked:bg-voco-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-voco-primary"></span>
+                  <span class="pointer-events-none absolute left-0.5 size-3 rounded-full bg-voco-muted transition-transform peer-checked:translate-x-3.5 peer-checked:bg-voco-on-primary"></span>
+                </label>
+              </div>
             </li>
           ))}
         </ul>
@@ -182,7 +216,6 @@ const prayers = [
   const liveText = document.getElementById("cast-live-text");
   const volumeLabel = document.getElementById("cast-volume-label");
 
-  // Live countdown ticker (respects visibility so it doesn't waste battery)
   let remainingSec = 42 * 60 + 18;
   const formatTime = (s: number) => {
     const h = String(Math.floor(s / 3600)).padStart(2, "0");
@@ -197,7 +230,6 @@ const prayers = [
     countdownEl.textContent = formatTime(remainingSec);
   }, 1000);
 
-  // Interactive Test Cast simulation
   let castTimer: number | undefined;
   let castStepTimer: number | undefined;
 
@@ -218,19 +250,19 @@ const prayers = [
     liveBanner.classList.remove("hidden");
     liveBanner.classList.add("flex");
     liveText.textContent = "Connecting to Living Room Nest…";
-    volumeLabel.textContent = "Saved speaker vol 35% → Raising to 75%…";
+    volumeLabel.textContent = "Saved vol 35% → Raising to 70%…";
 
     castStepTimer = window.setTimeout(() => {
       liveText.textContent = "Streaming local MP3 (LAN Ktor)…";
-      volumeLabel.textContent = "Playing Azan at 75% • Will restore 35%";
+      volumeLabel.textContent = "Playing Azan at 70% · Will restore 35%";
     }, 1100);
 
     castTimer = window.setTimeout(() => {
-      endCast("Restored speaker to 35% • Ready");
+      endCast("Restored speaker to 35% · Ready");
     }, 6500);
   });
 
   stopCastBtn?.addEventListener("click", () => {
-    endCast("Stopped • Restored speaker to 35%");
+    endCast("Stopped · Restored speaker to 35%");
   });
 </script>

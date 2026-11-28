@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import playStoreIcon from "../assets/icons/voco_play_store_512.png";
 ---
 
-<footer class="border-t border-voco-outline/70 bg-voco-bg py-12">
+<footer class="border-t border-voco-divider bg-voco-bg py-12">
   <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
     <div class="flex items-center gap-3">
       <Image
@@ -12,16 +12,16 @@ import playStoreIcon from "../assets/icons/voco_play_store_512.png";
         width={40}
         height={40}
         loading="lazy"
-        class="size-10 rounded-xl border border-voco-outline/80"
+        class="size-9 rounded-full border border-voco-outline"
       />
       <div>
-        <p class="text-sm font-bold text-voco-text">Voco</p>
+        <p class="text-sm font-bold text-voco-text">Voco <span class="tnum font-mono text-xs font-normal text-voco-muted">v1.1.0</span></p>
         <p class="text-xs text-voco-muted">Automated Islamic Prayer Time &amp; Google Cast Azan Player for Android</p>
       </div>
     </div>
 
     <div class="flex flex-wrap items-center gap-5 text-xs font-medium text-voco-muted">
-      <a href="#features" class="transition-colors hover:text-voco-text">Features</a>
+      <a href="#features" class="transition-colors hover:text-voco-text">Capabilities</a>
       <a href="#how-it-works" class="transition-colors hover:text-voco-text">Architecture</a>
       <a href="#setup" class="transition-colors hover:text-voco-text">Setup</a>
       <a
@@ -32,8 +32,8 @@ import playStoreIcon from "../assets/icons/voco_play_store_512.png";
       >
         GitHub
       </a>
-      <span class="text-voco-outline">|</span>
-      <span>Android 8.0+ (API 26)</span>
+      <span class="text-voco-outline">&middot;</span>
+      <span class="tnum">Android 8.0+ (API 26)</span>
     </div>
   </div>
 </footer>

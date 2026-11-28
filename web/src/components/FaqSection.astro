@@ -2,24 +2,29 @@
 import { faqs } from "../data/faq";
 ---
 
-<section id="faq" aria-labelledby="faq-heading" class="border-t border-voco-outline/70 bg-voco-surface-variant/35 py-20 sm:py-28">
-  <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-    <div class="text-center">
-      <p class="text-xs font-semibold tracking-widest text-voco-primary uppercase">FAQ</p>
-      <h2 id="faq-heading" class="mt-2.5 text-3xl font-bold tracking-tight text-voco-text sm:text-4xl">
-        Common questions
-      </h2>
-    </div>
+<section id="faq" aria-labelledby="faq-heading" class="border-t border-voco-divider bg-voco-surface/40 py-20 sm:py-28">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="text-xs font-semibold tracking-widest text-voco-primary uppercase">FAQ</p>
+        <h2 id="faq-heading" class="mt-3 text-3xl font-bold tracking-tight text-voco-text sm:text-4xl">
+          Common questions
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-voco-muted">
+          Everything you need to know about running Voco unattended on a dedicated home Android device.
+        </p>
+      </div>
 
-    <div class="voco-accordion voco-card mt-10 rounded-3xl px-6 py-2 sm:px-8">
-      {faqs.map((item) => (
-        <details>
-          <summary>{item.q}</summary>
-          <p class="pb-5 pl-7 text-sm leading-relaxed text-voco-muted">
-            {item.a}
-          </p>
-        </details>
-      ))}
+      <div class="voco-accordion border-t border-voco-divider lg:col-span-8">
+        {faqs.map((item) => (
+          <details>
+            <summary>{item.q}</summary>
+            <p class="pb-5 pr-8 text-sm leading-relaxed text-voco-muted">
+              {item.a}
+            </p>
+          </details>
+        ))}
+      </div>
     </div>
   </div>
 </section>
