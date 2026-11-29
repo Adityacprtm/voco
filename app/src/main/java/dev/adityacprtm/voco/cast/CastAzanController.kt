@@ -1,6 +1,7 @@
 package dev.adityacprtm.voco.cast
 
 import android.content.Context
+import android.os.PowerManager
 import android.util.Log
 import com.google.android.gms.cast.MediaInfo
 import com.google.android.gms.cast.MediaLoadRequestData
@@ -128,17 +129,70 @@ class CastAzanController @Inject constructor(
         targetRouteId: String,
         targetDeviceName: String?
     ): CastSession? {
-        for (attempt in 1..MAX_CONNECT_ATTEMPTS) {
-            checkExistingSession(castContext, targetRouteId, targetDeviceName)?.let { return it }
+        // Google Play Services Cast DiscoveryManager sets activeScanWithScreenOff=false
+        // and skips mDNS discovery while the display is off. Briefly wake / hold the screen
+        // only during discovery/connect, then release immediately once connected.
+        val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        val wasInteractive = pm?.isInteractive ?: true
+        val screenWakeLock = acquireScreenWakeLock(pm, wakeScreen = !wasInteractive)
+        try {
+            if (!wasInteractive && pm != null) {
+                val wokeUp = awaitScreenInteractive(pm)
+                Log.i(TAG, "Screen wake check before Cast discovery: isInteractive=$wokeUp")
+                if (wokeUp) {
+                    delay(GMS_SCREEN_ON_BROADCAST_DELAY_MS)
+                }
+            }
+            for (attempt in 1..MAX_CONNECT_ATTEMPTS) {
+                checkExistingSession(castContext, targetRouteId, targetDeviceName)?.let { return it }
 
-            Log.i(TAG, "Cast connect attempt $attempt/$MAX_CONNECT_ATTEMPTS for routeId=$targetRouteId name=$targetDeviceName")
-            val session = attemptConnectOnce(castContext, targetRouteId, targetDeviceName)
-            if (session != null) return session
-            if (attempt < MAX_CONNECT_ATTEMPTS) {
-                delay(RETRY_BACKOFF_MS)
+                Log.i(TAG, "Cast connect attempt $attempt/$MAX_CONNECT_ATTEMPTS for routeId=$targetRouteId name=$targetDeviceName")
+                val session = attemptConnectOnce(castContext, targetRouteId, targetDeviceName)
+                if (session != null) return session
+                if (attempt < MAX_CONNECT_ATTEMPTS) {
+                    delay(RETRY_BACKOFF_MS)
+                }
+            }
+            return null
+        } finally {
+            screenWakeLock?.let { lock ->
+                if (lock.isHeld) {
+                    runCatching { lock.release() }
+                        .onSuccess { Log.d(TAG, "Released Cast discovery screen WakeLock") }
+                        .onFailure { Log.w(TAG, "Failed to release screen WakeLock: ${it.message}") }
+                }
             }
         }
-        return null
+    }
+
+    @Suppress("DEPRECATION")
+    private fun acquireScreenWakeLock(pm: PowerManager?, wakeScreen: Boolean): PowerManager.WakeLock? {
+        if (pm == null) return null
+        val flags = if (wakeScreen) {
+            PowerManager.SCREEN_DIM_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP
+        } else {
+            PowerManager.SCREEN_DIM_WAKE_LOCK
+        }
+        return runCatching {
+            pm.newWakeLock(flags, "voco:CastDiscoveryScreenWakeLock").apply {
+                setReferenceCounted(false)
+                acquire(SCREEN_WAKE_LOCK_TIMEOUT_MS)
+            }.also {
+                Log.i(TAG, "Acquired brief screen WakeLock (wakeScreen=$wakeScreen) for Cast discovery")
+            }
+        }.onFailure {
+            Log.w(TAG, "Unable to acquire screen WakeLock: ${it.message}")
+        }.getOrNull()
+    }
+
+    private suspend fun awaitScreenInteractive(pm: PowerManager): Boolean {
+        val woke = withTimeoutOrNull(SCREEN_WAKE_POLL_TIMEOUT_MS) {
+            while (!pm.isInteractive) {
+                delay(SCREEN_WAKE_POLL_INTERVAL_MS)
+            }
+            true
+        }
+        return woke == true
     }
 
     private suspend fun checkExistingSession(
@@ -330,6 +384,10 @@ class CastAzanController @Inject constructor(
         private const val ROUTE_DISCOVERY_TIMEOUT_MS = 20_000L
         private const val SESSION_CONNECT_TIMEOUT_MS = 15_000L
         private const val ROUTE_RESET_DELAY_MS = 400L
+        private const val SCREEN_WAKE_POLL_TIMEOUT_MS = 2_000L
+        private const val SCREEN_WAKE_POLL_INTERVAL_MS = 100L
+        private const val GMS_SCREEN_ON_BROADCAST_DELAY_MS = 250L
+        private const val SCREEN_WAKE_LOCK_TIMEOUT_MS = 85_000L
         private const val RETRY_BACKOFF_MS = 1_500L
         private const val VOLUME_RESTORE_FLUSH_MS = 300L
         private const val TEST_CLIP_DURATION_MS = 10_000L
