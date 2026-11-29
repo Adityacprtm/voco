@@ -12,16 +12,10 @@
   </p>
 
   <p>
-    <a href="https://github.com/Adityacprtm/voco/actions/workflows/build-apk.yml">
-      <img src="https://github.com/Adityacprtm/voco/actions/workflows/build-apk.yml/badge.svg" alt="Build Android APK" />
-    </a>
-    <a href="https://github.com/Adityacprtm/voco/releases/latest">
-      <img src="https://img.shields.io/github/v/release/Adityacprtm/voco?label=release&color=10b981" alt="Latest Release" />
-    </a>
+    <a href="https://github.com/Adityacprtm/voco/actions/workflows/build-apk.yml"><img src="https://github.com/Adityacprtm/voco/actions/workflows/build-apk.yml/badge.svg" alt="Build Android APK" /></a>
+    <a href="https://github.com/Adityacprtm/voco/releases/latest"><img src="https://img.shields.io/github/v/release/Adityacprtm/voco?label=release&color=10b981&sort=semver" alt="Latest Release" /></a>
     <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white" alt="Android 8.0+ (API 26)" />
-    <a href="LICENSE">
-      <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" />
-    </a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
   </p>
 
   <p>
