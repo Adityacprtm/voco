@@ -20,7 +20,7 @@ ktor = "3.6.1"
 playServicesCast = "23.0.0"
 mediarouter = "1.8.1"
 junit = "4.13.2"
-mockk = "1.14.2"
+mockk = "1.14.12"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
