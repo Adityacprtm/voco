@@ -6,11 +6,23 @@ on:
       - main
     paths-ignore:
       - 'web/**'
+      - 'design/**'
+      - '**.md'
+      - 'LICENSE'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/dependabot.yml'
+      - '.github/workflows/check-web.yml'
   pull_request:
     branches:
       - main
     paths-ignore:
       - 'web/**'
+      - 'design/**'
+      - '**.md'
+      - 'LICENSE'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/dependabot.yml'
+      - '.github/workflows/check-web.yml'
   workflow_dispatch:
 
 permissions:

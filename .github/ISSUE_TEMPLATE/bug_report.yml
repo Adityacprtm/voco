@@ -1,0 +1,56 @@
+name: Bug Report
+description: Report a bug in the Voco Android app or landing website
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Android App (app/)
+        - Landing Website (web/)
+        - Build / CI (.github/)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Voco Version
+      placeholder: e.g. v1.1.1 (or commit hash)
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device, Android Version & Cast Speaker
+      description: Relevant for Android app bugs
+      placeholder: e.g. Pixel 4a (Android 13), Google Nest Mini (2nd gen)
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open Voco and ...
+        2. Wait for prayer alarm / tap Test Cast ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs or Screenshots
+      description: Optional logcat output, screenshots, or Device Health banner status.
+      render: text
