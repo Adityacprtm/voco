@@ -113,14 +113,14 @@ voco/
 ## Building from Source
 
 ### Android App (`app/`)
-**Prerequisites:** JDK 17, Android SDK 37 (`compileSdk 37`, `targetSdk 36`, `minSdk 26`), and Gradle `9.3.1` (or Android Studio).
+**Prerequisites:** JDK 17 and Android SDK 37 (`compileSdk 37`, `targetSdk 36`, `minSdk 26`), or Android Studio.
 
 ```bash
 # Run unit tests
-gradle testDebugUnitTest
+./gradlew testDebugUnitTest
 
 # Build debug APK
-gradle assembleDebug
+./gradlew assembleDebug
 ```
 
 Built-in Azan audio assets live in `app/src/main/res/raw/azan_regular.mp3` and `app/src/main/res/raw/azan_fajr.mp3`. You can replace them at build time or select custom local MP3 files at runtime in **Settings → Azan Audio Assets**.

@@ -5,11 +5,11 @@ Thank you for your interest in contributing to **Voco**!
 ## Development Setup
 
 ### Android App (`app/`)
-- **Requirements:** JDK 17, Android SDK 37 (`compileSdk 37`, `targetSdk 36`, `minSdk 26`), and Gradle `9.3.1` (or Android Studio).
+- **Requirements:** JDK 17 and Android SDK 37 (`compileSdk 37`, `targetSdk 36`, `minSdk 26`), or Android Studio.
 - Run unit tests and verify a debug build before opening a pull request:
   ```bash
-  gradle testDebugUnitTest
-  gradle assembleDebug
+  ./gradlew testDebugUnitTest
+  ./gradlew assembleDebug
   ```
 
 ### Landing Website (`web/`)
